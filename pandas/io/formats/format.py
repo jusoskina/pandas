@@ -1216,6 +1216,10 @@ class _GenericArrayFormatter:
         else:
             float_format = self.float_format
 
+        if isinstance(float_format, str):
+            fmt_str = float_format
+            float_format = lambda x, fmt_str=fmt_str: fmt_str % x
+
         if self.formatter is not None:
             formatter = self.formatter
         elif self.fallback_formatter is not None:

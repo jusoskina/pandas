@@ -372,6 +372,17 @@ class TestToStringNumericFormatting:
         expected = "    x\n0 100"
         assert df.to_string(float_format="%.0f") == expected
 
+    def test_to_string_float_format_extension_dtype(self):
+        # GH#53675
+        ser = Series([1.1, 2.2, 3.3], dtype="float64")
+        expected = ser.to_string(float_format="%.3e")
+
+        ser_ext = Series([1.1, 2.2, 3.3], dtype="Float64")
+        assert ser_ext.to_string(float_format="%.3e") == expected
+
+        ser_conv = Series([1.1, 2.2, 3.3]).convert_dtypes()
+        assert ser_conv.to_string(float_format="%.3e") == expected
+
     def test_to_string_small_float_values(self):
         df = DataFrame({"a": [1.5, 1e-17, -5.5e-7]})
 
