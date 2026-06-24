@@ -1123,7 +1123,10 @@ class ArrowExtensionArray(
 
         pa_type = self._pa_array.type
         other_original = other
-        other = self._box_pa(other)
+        try:
+            other = self._box_pa(other)
+        except (pa.lib.ArrowInvalid, pa.lib.ArrowTypeError) as err:
+            raise TypeError(self._op_method_error_message(other_original, op)) from err
 
         if (
             pa.types.is_string(pa_type)

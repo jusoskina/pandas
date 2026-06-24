@@ -168,6 +168,23 @@ def test_mul_bool_invalid(any_string_dtype):
         np.array([True, False, True], dtype=bool) * ser
 
 
+def test_add_dataframe_with_unboxable_values():
+    # GH#62682
+    pytest.importorskip("pyarrow")
+
+    invalid1 = pd.Categorical(["test"])
+    invalid2 = pd.offsets.Minute(3)
+    arr = pd.array(["a", np.nan])
+    df1 = pd.DataFrame([[invalid1, invalid1]])
+    df2 = pd.DataFrame([[invalid2, invalid2]])
+
+    msg = "operation 'add' not supported for dtype 'string' with dtype 'object'"
+    with pytest.raises(TypeError, match=msg):
+        arr + df1
+    with pytest.raises(TypeError, match=msg):
+        arr + df2
+
+
 def test_add(any_string_dtype, request):
     dtype = any_string_dtype
     if dtype == object:
